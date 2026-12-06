@@ -18,6 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: false   # ett paketrepo har inga beroendefiler att knyta cachen till
       - name: SSH-nyckel för det privata motorrepot
         if: ${{ env.DEPLOY_KEY != '' }}
         run: |
