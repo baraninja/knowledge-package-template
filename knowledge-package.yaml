@@ -1,0 +1,31 @@
+# Manifest for the knowledge package. Fill in id, title, purpose, audience and coverage
+# (or let /create-knowledge-package do it). Field reference: README.md.
+id: nytt-kunskapspaket
+title: Nytt kunskapspaket
+purpose: Beskriv vad paketet ska hjälpa till med.
+audience:
+  - Beskriv vem paketet är till för.
+language: sv
+timezone: Europe/Stockholm
+schema_version: "1.0"
+template_version: "0.1.0"
+engine: ">=0.1,<0.2"
+coverage:
+  questions:
+    - Vilken fråga ska paketet kunna besvara?
+  in_scope: []
+  out_of_scope: []
+  refer_to: []
+topics: []
+fact_types:
+  definition:
+    label: Definition
+    description: Vad ett begrepp betyder och i vilket sammanhang.
+  rule:
+    label: Regel
+    description: Ett krav, en gräns eller en beräkningsregel.
+  figure:
+    label: Uppgift med värde
+    description: Ett tal, ett belopp eller ett datum med enhet.
+review_policy:
+  default_review_interval_days: 365

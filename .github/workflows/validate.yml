@@ -1,0 +1,15 @@
+name: Validera kunskapspaketet
+
+on: [push, pull_request]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    # Ange motorns källa i repovariabeln KP_ENGINE_SOURCE,
+    # t.ex. git+https://github.com/<org>/knowledge-kit@v0.1.0#subdirectory=engine
+    if: ${{ vars.KP_ENGINE_SOURCE != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uvx --from "${{ vars.KP_ENGINE_SOURCE }}" kp validate
+      - run: uvx --from "${{ vars.KP_ENGINE_SOURCE }}" kp build
