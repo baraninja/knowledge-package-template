@@ -2,14 +2,31 @@ name: Validera kunskapspaketet
 
 on: [push, pull_request]
 
+# Repovariabeln KP_ENGINE_SOURCE anger var motorn finns, till exempel
+#   git+https://github.com/<org>/knowledge-kit@v0.1.0#subdirectory=engine      (publikt motorrepo)
+#   git+ssh://git@github.com/<org>/knowledge-kit@v0.1.0#subdirectory=engine    (privat motorrepo)
+# Är motorrepot privat behövs också hemligheten KP_ENGINE_DEPLOY_KEY: den privata delen av en
+# deploy key med läsrätt till motorrepot. Utan variabeln hoppas jobbet över.
+
 jobs:
   validate:
     runs-on: ubuntu-latest
-    # Ange motorns källa i repovariabeln KP_ENGINE_SOURCE,
-    # t.ex. git+https://github.com/<org>/knowledge-kit@v0.1.0#subdirectory=engine
     if: ${{ vars.KP_ENGINE_SOURCE != '' }}
+    env:
+      KP_ENGINE_SOURCE: ${{ vars.KP_ENGINE_SOURCE }}
+      DEPLOY_KEY: ${{ secrets.KP_ENGINE_DEPLOY_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: uvx --from "${{ vars.KP_ENGINE_SOURCE }}" kp validate
-      - run: uvx --from "${{ vars.KP_ENGINE_SOURCE }}" kp build
+      - name: SSH-nyckel för det privata motorrepot
+        if: ${{ env.DEPLOY_KEY != '' }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
+      - run: uvx --from "$KP_ENGINE_SOURCE" kp validate
+      - run: uvx --from "$KP_ENGINE_SOURCE" kp build
+      - name: Bygg exemplen
+        if: ${{ hashFiles('examples/*/knowledge-package.yaml') != '' }}
+        run: |
+          for d in examples/*/; do uvx --from "$KP_ENGINE_SOURCE" kp build -C "$d"; done

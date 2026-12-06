@@ -12,7 +12,8 @@ Verktyget `kp` kommer från motorn `knowledge-kit-engine`. Installera det en gå
 allt offline.
 
 ```sh
-uv tool install --editable "/Volumes/Mac Data/Projects/knowledge-kit/engine"   # lokalt
+uv tool install --editable "/Volumes/Mac Data/Projects/knowledge-kit/engine"   # från en lokal kopia
+uv tool install "git+ssh://git@github.com/baraninja/knowledge-kit@v0.1.0#subdirectory=engine"   # från GitHub
 kp --version
 ```
 
@@ -107,6 +108,13 @@ kp build -C examples/allmanna-helgdagar && kp status -C examples/allmanna-helgda
 
 ## Kontinuerlig validering
 
-`.github/workflows/validate.yml` kör `kp validate` och `kp build` vid varje push. Arbetsflödet behöver
-veta var motorn finns. Ange det i repovariabeln `KP_ENGINE_SOURCE`, till exempel
-`git+https://github.com/<org>/knowledge-kit@v0.1.0#subdirectory=engine`.
+`.github/workflows/validate.yml` kör `kp validate` och `kp build` vid varje push, och bygger exemplen om
+de finns. Arbetsflödet behöver veta var motorn finns. Ange det i repovariabeln `KP_ENGINE_SOURCE`:
+
+- **Publikt motorrepo:** `git+https://github.com/<org>/knowledge-kit@v0.1.0#subdirectory=engine`
+- **Privat motorrepo:** `git+ssh://git@github.com/<org>/knowledge-kit@v0.1.0#subdirectory=engine`.
+  Lägg då också den privata delen av en deploy key med läsrätt till motorrepot i hemligheten
+  `KP_ENGINE_DEPLOY_KEY`.
+
+Utan variabeln hoppas kontrollen över. Ett repo som skapas från mallen får inte mallens variabler och
+hemligheter, så de behöver läggas in i varje nytt paketrepo.
