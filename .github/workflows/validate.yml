@@ -16,8 +16,8 @@ jobs:
       KP_ENGINE_SOURCE: ${{ vars.KP_ENGINE_SOURCE || 'git+https://github.com/baraninja/knowledge-kit@v0.1.1#subdirectory=engine' }}
       DEPLOY_KEY: ${{ secrets.KP_ENGINE_DEPLOY_KEY }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: SSH-nyckel för det privata motorrepot
         if: ${{ env.DEPLOY_KEY != '' }}
         run: |
