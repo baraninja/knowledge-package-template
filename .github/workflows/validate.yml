@@ -13,7 +13,7 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     env:
-      KP_ENGINE_SOURCE: ${{ vars.KP_ENGINE_SOURCE || 'git+https://github.com/baraninja/knowledge-kit@v0.1.1#subdirectory=engine' }}
+      KP_ENGINE_SOURCE: ${{ vars.KP_ENGINE_SOURCE || 'git+https://github.com/baraninja/knowledge-kit@v0.1.2#subdirectory=engine' }}
       DEPLOY_KEY: ${{ secrets.KP_ENGINE_DEPLOY_KEY }}
     steps:
       - uses: actions/checkout@v7
@@ -27,8 +27,13 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
       - run: uvx --from "$KP_ENGINE_SOURCE" kp validate
+      - name: Citaten mot textkopiorna (källor utan incheckad textkopia hoppas över)
+        run: uvx --from "$KP_ENGINE_SOURCE" kp verify-quotes --allow-missing
       - run: uvx --from "$KP_ENGINE_SOURCE" kp build
-      - name: Bygg exemplen
+      - name: Exemplen
         if: ${{ hashFiles('examples/*/knowledge-package.yaml') != '' }}
         run: |
-          for d in examples/*/; do uvx --from "$KP_ENGINE_SOURCE" kp build -C "$d"; done
+          for d in examples/*/; do
+            uvx --from "$KP_ENGINE_SOURCE" kp verify-quotes -C "$d" --allow-missing
+            uvx --from "$KP_ENGINE_SOURCE" kp build -C "$d"
+          done

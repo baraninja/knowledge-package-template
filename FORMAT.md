@@ -1,0 +1,177 @@
+# Formatet för kunskapspaket
+
+Ett kunskapspaket samlar uppgifter om ett avgränsat ämne. Varje uppgift har en exakt källhänvisning,
+ett granskningsdatum och en spårbar granskningsstatus. Paketet valideras och byggs till en
+versionsmärkt JSON-export, som MCP-servern och granskningswebben läser.
+
+Den här filen beskriver formatet (schemaversion 1.0). Den följer med varje paket som skapas från mallen.
+
+## Filer
+
+| Fil | Innehåll |
+|---|---|
+| `knowledge-package.yaml` | Manifest: paket-ID, titel, syfte, målgrupp, täckning (frågor, vad som ingår och inte ingår, vart man hänvisas), språk, ämnen, sökord, uppgiftstyper, schemaversion, mallversion och vilka motorversioner paketet fungerar med |
+| `sources.yaml` | Källregistret: stabila käll-ID:n, utgivare, titel, länk, typ, utgåva, när källan lästes och en hash av texten som lästes |
+| `facts/<id>.md` | En uppgift per fil. Frontmatter innehåller de strukturerade fälten. Markdown-delen är själva påståendet. |
+| `notes/open-questions.yaml` | Öppna frågor, alltså det paketet inte kan besvara ännu |
+| `notes/conflicts.yaml` | Källkonflikter: vad varje källa säger och hur konflikten har lösts |
+| `snapshots/<käll-id>.txt` | Textkopior av det som lästes i källorna, för `kp verify-quotes`. Checkas inte in som standard. |
+| `reviews/` | Mänskliga granskningar. `kp review import` skriver dem. Ändra dem aldrig för hand. |
+| `dist/knowledge-export.json` | Exporten som `kp build` skriver. Den checkas inte in. |
+
+## En uppgift
+
+```markdown
+---
+id: datum-paskdagen
+type: date_rule                # en nyckel under fact_types i manifestet
+title: Hur påskdagen bestäms
+topics: [datum]
+aliases: [påsk]                # valfritt; andra ord för samma sak, bara för sökningen
+value: {holiday: påskdagen, rule: computed}     # valfritt; kontrolleras mot typens value_schema
+citations:
+  - source: sfs-1989-253       # käll-ID i sources.yaml
+    locator: {kind: provision, value: "2 §"}    # section, provision, table, api_field, page, paragraph, figure, other
+    quote: "söndagen närmast efter den fullmåne …"
+check:                         # agentens eller människans kontroll mot källan
+  status: supported            # supported, partially_supported, unsupported, conflict, not_checked
+  basis: direct                # valfritt: direct (standard) eller synthesis
+  checked_on: 2026-12-06
+  checked_by: agent
+review_by: 2027-12-06          # valfritt; annars gäller källans review_by
+valid_from: 2027-01-01         # valfritt; giltighet är något annat än granskningsdatum
+---
+Påskdagen är söndagen närmast efter den fullmåne som infaller på eller närmast efter den 21 mars.
+```
+
+Påståendet får innehålla enkel Markdown: stycken, punktlistor och numrerade listor, **fet** och *kursiv*
+stil. Granskningswebben visar dem som listor och betoningar.
+
+`provision` används för en bestämmelse i en författning eller ett avtal, till exempel "3 §" eller
+"Bilaga 1 § 11".
+
+## Tre begrepp som hålls isär
+
+- **Källkontroll** (`check`): vad agenten eller en människa såg när uppgiften jämfördes med källan.
+  `unsupported`, `partially_supported` och `conflict` måste förklaras i `check.note`.
+- **Mänsklig granskning** (`reviews/`): Stämmer, Fel eller Oklart om en viss version av uppgiften. Bara
+  en granskning med **Stämmer** av den aktuella versionen ger status *Granskad och godkänd av människa*.
+- **Datum:** `review_by` anger när uppgiften ska kontrolleras mot källan igen. Ett passerat datum betyder
+  "kontrollera igen", inte att uppgiften har slutat gälla.
+
+## Uppgifter som sammanställer flera källor
+
+En uppgift som lägger ihop vad flera källhänvisningar säger, till exempel en jämförelse, får
+`check.basis: synthesis`. Varje del ska ha fullt stöd i sin källa. Då är status `supported`, inte
+`partially_supported`. En sådan uppgift kräver minst två källhänvisningar och en förklaring i
+`check.note` av hur de hänger ihop. MCP-servern och granskningswebben visar att uppgiften är en
+sammanställning. `partially_supported` betyder fortfarande att källan inte bär uppgiften fullt ut.
+
+## Tid: giltighet, iakttagelse och granskning
+
+| Fält | Använd för | Exempel |
+|---|---|---|
+| `valid_from`, `valid_to` | Det som gäller under en viss period | Ett belopp för 2026: `valid_from: 2026-01-01`, `valid_to: 2026-12-31`. Ett belopp per år blir en uppgift per år. |
+| `observed_on` | Det som beskriver läget en viss dag, inte en varaktig regel | "Ansökan är stängd" med `observed_on: 2026-12-07` |
+| `review_by` | När uppgiften ska kontrolleras mot källan igen | Ett år efter att källan lästes |
+
+`observed_on` ingår i fingeravtrycket, men `review_by` gör det inte.
+
+## Frågor som paketet ska besvara
+
+`coverage.questions` kan vara vanlig text. Det är bättre att skriva dem som objekt och koppla dem till
+svaren:
+
+```yaml
+coverage:
+  questions:
+    - id: vilka
+      text: Vilka dagar är allmänna helgdagar?
+      answered_by: [helgdagar-vilka]
+    - id: avtal
+      text: Hur behandlas aftnar i kollektivavtal?
+      open: [oq-aftnar-avtal]       # öppna frågor som besvarar frågan eller står i vägen för ett svar
+```
+
+`kp validate` kontrollerar att ID:na finns. `kp status`, exporten och MCP-servern visar vilka frågor som
+är besvarade, delvis besvarade eller inte besvarade.
+
+## Sökord
+
+`search_aliases` i manifestet är grupper av ord som sökningen behandlar som samma sak, och `aliases` på en
+uppgift är andra ord för just den uppgiften. Sökningen hittar dessutom böjda former (helgdagarna –
+helgdag) och sammansatta ord med samma efterled (lönekostnader – personalkostnader).
+
+```yaml
+search_aliases:
+  - [lönekostnad, personalkostnad]
+  - [fridag, helgdag]
+```
+
+## Källor
+
+- **Ett stabilt käll-ID.** Behåll ID:t när en källa flyttas och ändra i stället `url`. Uppgifter som
+  hänvisar till källan behöver då granskas igen, och det märks automatiskt.
+- **Kommentarer och vägledning** registreras som egna källor, skilda från de författningar, avtal och
+  beslut som de tolkar. Säger en kommentar något annat än en nyare primärkälla förs det in i
+  `notes/conflicts.yaml` med primärkällan som `preferred_source`.
+- **En källa som inte går att nå**, till exempel en länk som ger 404, används inte som källa. Den förs in
+  som en öppen fråga med länken och felet i `note`.
+
+### Textkopior och kontroll av citat
+
+Spara texten som lästes i `snapshots/<käll-id>.txt`, eller ange en annan sökväg i källans `snapshot`. Kör
+sedan:
+
+```sh
+kp verify-quotes               # letar upp varje citat i textkopian av dess källa
+```
+
+Kontrollen tål skillnader som uppstår när text hämtas ur en PDF eller en webbsida: mjuka bindestreck,
+avstavning vid radslut, typografiska citattecken och blanktecken. Ett citat som utelämnar något med `…`
+hittas när delarna står i rätt ordning.
+
+Kommandot skriver ut en hash av varje textkopia. Lägg in den som `content_hash` i källregistret. Om
+textkopian senare inte stämmer med hashen, till exempel för att källan har hämtats igen och ändrats,
+säger `kp verify-quotes` till. Då ska uppgifterna som bygger på källan kontrolleras igen.
+
+`snapshots/` checkas inte in som standard, eftersom rapporter och liknande har utgivarens upphovsrätt.
+Lagtext, förordningar och myndighetsbeslut är fria enligt 9 § upphovsrättslagen (1960:729), och de
+kopiorna kan checkas in. Ta då bort raden i `.gitignore` eller lägg till ett undantag, till exempel
+`!snapshots/sfs-*.txt`.
+
+## Validera, bygga och granska
+
+```sh
+kp validate                    # schema, unika ID:n, hänvisningar, datum, uppgiftstyper, frågor, motorversion
+kp verify-quotes               # citaten mot textkopiorna
+kp build                       # validerar och skriver dist/knowledge-export.json med utgåve-ID
+kp status                      # frågorna, granskningsläget, öppna frågor och källkonflikter
+kp show <uppgifts-id>          # en uppgift med källor och granskningshistorik
+kp search "<fråga>"            # samma sökning som MCP-servern
+
+kp review import granskning.json            # torrkörning: visar vad som kan föras in
+kp review import granskning.json --apply    # skriver nya granskningsposter till reviews/
+kp build                                    # nästa utgåva, med den nya granskningsstatusen
+```
+
+**Utgåve-ID.** Utgåve-ID:t är en hash av paketets innehåll, inklusive granskningarna. Samma innehåll ger
+alltid samma ID. Därför visar MCP-servern och granskningswebben samma ID när de läser samma export.
+
+**Fingeravtryck.** Varje uppgift får ett fingeravtryck som bygger på:
+
+- påståendet, titeln, typen, värdet, giltighetsperioden och `observed_on`
+- varje källhänvisning (käll-ID, plats i källan och citat)
+- de citerade källornas utgivare, titel, länk, typ och utgåva
+
+Ändras något av detta krävs en ny granskning. Fingeravtrycket påverkas inte av vem som kontrollerade
+uppgiften, kontrolldatum, `check.basis`, granskningsdatum, ämnen, sökord eller när källan lästes.
+
+**Import.** En import ändrar aldrig faktafilerna. Den lägger bara till nya poster i `reviews/`. Om samma
+export importeras igen händer ingenting. En granskning av en äldre version av uppgiften förs inte in, och
+uppgiften visas som "behöver granskas igen". Tidigare granskningar finns kvar i historiken.
+
+## Radslut
+
+`.gitattributes` gör att alla textfiler checkas in med LF, så att diffar ser likadana ut på Windows,
+macOS och Linux. Motorn normaliserar radslut själv, så fingeravtrycken påverkas inte i något fall.

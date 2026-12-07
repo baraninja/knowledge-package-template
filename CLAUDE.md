@@ -1,11 +1,36 @@
 # Instruktioner för agenter i ett kunskapspaket
 
+Formatet beskrivs i `FORMAT.md`.
+
+## Källstöd
+
 - Varje påstående i `facts/` måste ha stöd i en källa i `sources.yaml` med en exakt plats (`locator`).
   Hittar du inget verifierbart stöd sätter du `check.status: unsupported` och förklarar i `check.note`,
   eller låter bli att skriva uppgiften och lägger frågan i `notes/open-questions.yaml`.
+- En uppgift som sammanställer flera källhänvisningar med fullt stöd får `check.basis: synthesis`, status
+  `supported` och en förklaring i `check.note`. Använd inte `partially_supported` för den.
 - Säger källor olika ska konflikten dokumenteras i `notes/conflicts.yaml`. Välj inte en källa i tysthet.
+- Registrera kommentarer och vägledning som egna källor. Säger en kommentar något annat än en nyare
+  primärkälla för du in det som en konflikt med primärkällan som `preferred_source`.
+- En källa som inte går att nå (till exempel 404) används inte. För in den som en öppen fråga med länken
+  och felet i `note`.
+- Spara texten du har läst i `snapshots/<käll-id>.txt` och kör `kp verify-quotes`. Rätta citat som inte
+  hittas, och lägg in `content_hash` i `sources.yaml`.
+
+## Tid
+
+- `valid_from` och `valid_to` för det som gäller under en period, till exempel ett belopp för ett visst
+  år. `observed_on` för det som beskriver läget en viss dag. `review_by` bara för när uppgiften ska
+  kontrolleras igen.
+
+## Granskning
+
 - Sätt `check.checked_by: agent` när du har kontrollerat uppgiften. Skriv aldrig i `reviews/` och påstå
   aldrig att en människa har granskat något. Mänsklig granskning förs bara in med `kp review import`.
 - Behåll käll-ID när en källa flyttas och ändra i stället `url`. Uppgifter som hänvisar till källan
   behöver då granskas igen, och det märks automatiskt.
-- Kör `kp validate` efter varje ändring och `kp build` innan du lämnar över.
+
+## Innan du lämnar över
+
+- Koppla frågorna i `coverage.questions` till uppgifter (`answered_by`) och öppna frågor (`open`).
+- Kör `kp validate` efter varje ändring, och `kp verify-quotes` och `kp build` innan du lämnar över.

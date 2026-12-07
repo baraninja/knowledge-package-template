@@ -1,2 +1,6 @@
 dist/
 .DS_Store
+granskning-*.json
+# Textkopior av källorna (kp verify-quotes). Rapporter och liknande har utgivarens upphovsrätt och checkas
+# inte in. Lagtext och myndighetsbeslut är fria: lägg till undantag som !snapshots/sfs-*.txt för dem.
+/snapshots/
