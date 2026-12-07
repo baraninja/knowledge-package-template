@@ -1,5 +1,7 @@
 # Mall för källbelagda kunskapspaket
 
+**Svenska** · [English](README.en.md)
+
 Ett kunskapspaket samlar uppgifter om ett avgränsat ämne. Varje uppgift har en exakt källhänvisning,
 ett granskningsdatum och en spårbar granskningsstatus. Paketet valideras och byggs till en
 versionsmärkt JSON-export. En MCP-server och en granskningswebb kan läsa exporten.
@@ -15,7 +17,7 @@ allt offline. Vill du också ha MCP-servern och skillsen följer du installation
 (`install.sh`, eller `install.ps1` på Windows).
 
 ```sh
-uv tool install "git+https://github.com/baraninja/knowledge-kit@v0.1.7#subdirectory=engine"
+uv tool install "git+https://github.com/baraninja/knowledge-kit@v0.1.9#subdirectory=engine"
 kp --version
 ```
 
@@ -26,12 +28,12 @@ Skapa ett nytt paket på något av följande sätt:
 - **Med `kp`:** `kp new <mapp> --id <id> --title "<titel>"`. Fyll sedan i `knowledge-package.yaml`.
 - **På GitHub:** klicka på *Use this template*, klona det nya repot och kör `kp new .` i det. Då
   ersätts den här README-filen med paketets egen, och mallversionen förs in i manifestet. Ta bort
-  `examples/`, `TEMPLATE_VERSION` och `PACKAGE_README.md`, och byt ut eller ta bort `LICENSE` (se
+  `examples/`, `TEMPLATE_VERSION`, `PACKAGE_README.md` och `README.en.md`, och byt ut eller ta bort `LICENSE` (se
   *Licens* nedan).
 
 Ett nytt paket får `FORMAT.md`, `CLAUDE.md` med regler för agenter, en egen `README.md` från
 `PACKAGE_README.md`, `.gitattributes`, `.gitignore` och arbetsflödet för validering. Det får inte mallens
-exempel, mallens README eller mallens licens.
+exempel, mallens README-filer eller mallens licens. (`README.en.md` lämnas kvar av kp 0.1.9 och senare.)
 
 ## Exempel
 
