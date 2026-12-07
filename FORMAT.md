@@ -52,6 +52,70 @@ stil. Granskningswebben visar dem som listor och betoningar.
 `provision` används för en bestämmelse i en författning eller ett avtal, till exempel "3 §" eller
 "Bilaga 1 § 11".
 
+## ID:n
+
+Uppgifter, källor, öppna frågor, konflikter och frågor i `coverage.questions` har ID med gemener, siffror
+och bindestreck. **Alla ID:n delar namnrymd**, så samma ID får bara finnas en gång i paketet. Ge gärna
+källor ett prefix efter utgivaren (`csn-villkor`, `skr-kom-kr`) och öppna frågor prefixet `oq-`.
+
+## Manifestet i övrigt
+
+```yaml
+owner: Exempelkommunen                  # organisationen bakom paketet
+coverage:
+  in_scope: ["Förebyggande insatser för anställda som har arbete"]
+  out_of_scope:
+    - topic: Uppsägning och arbetsbrist
+      refer_to: {name: Omställningsfonden, url: "https://www.omstallningsfonden.se/"}
+  refer_to:
+    - {name: SKR, url: "https://skr.se/", note: Frågor om avtalets tolkning}
+topics:
+  - {id: avtal, label: Avtalet}
+fact_types:
+  figure:
+    label: Uppgift med värde
+    value_schema: {type: object, required: [amount, unit], properties: {amount: {type: number}, unit: {type: string}}}
+    value_required: true
+```
+
+## Källregistret och anteckningarna
+
+```yaml
+# sources.yaml
+- id: csn-villkor
+  publisher: CSN
+  title: Villkor för att få omställningsstudiestöd
+  url: https://www.csn.se/…
+  kind: web_page            # web_page, legislation, statistics, dataset, api, document, other
+  edition: "2026"           # valfritt: år, version, SFS-ändring
+  accessed_on: 2026-12-07
+  review_by: 2027-12-07     # valfritt
+  content_hash: sha256:…    # valfritt; kp verify-quotes --record-hashes för in den
+  snapshot: snapshots/csn-villkor.txt   # valfritt; standard är snapshots/<id>.txt
+  notes: "…"                # valfritt
+
+# notes/open-questions.yaml
+- id: oq-avtalstext
+  question: Vad säger avtalstexten om förebyggande insatser?
+  status: open              # open, answered, wont_answer
+  raised_on: 2026-12-07
+  facts: [forebyggande-insatser]    # valfritt
+  sources: [skr-kom-kr]             # valfritt
+  note: "…"                 # valfritt; answer: "…" när den är besvarad
+
+# notes/conflicts.yaml
+- id: konflikt-belopp
+  subject: Högsta beloppet
+  facts: [belopp-2027]
+  observations:             # minst två
+    - {source: csn-belopp, locator: {kind: section, value: "Bidrag"}, value: "…"}
+    - {source: osf-studiestod, value: "…"}
+  resolution:
+    status: open            # open, resolved, both_valid_in_context
+    preferred_source: csn-belopp      # valfritt
+    explanation: "…"
+```
+
 ## Tre begrepp som hålls isär
 
 - **Källkontroll** (`check`): vad agenten eller en människa såg när uppgiften jämfördes med källan.
@@ -122,18 +186,22 @@ search_aliases:
 
 ### Textkopior och kontroll av citat
 
-Spara texten som lästes i `snapshots/<käll-id>.txt`, eller ange en annan sökväg i källans `snapshot`. Kör
-sedan:
+Hämta källans text med `kp snapshot`, som sparar den i `snapshots/<käll-id>.txt`, eller i sökvägen i
+källans `snapshot`. Kommandot gör om HTML och PDF till ren text. En PDF får sidmarkeringar, `[sida N]`.
+Kör sedan:
 
 ```sh
-kp verify-quotes               # letar upp varje citat i textkopian av dess källa
+kp snapshot <käll-id> [--url <adress>]   # hämtar källans text (standard: källans url)
+kp verify-quotes                         # letar upp varje citat i textkopian av dess källa
+kp verify-quotes --record-hashes         # för in content_hash där den saknas
 ```
 
 Kontrollen tål skillnader som uppstår när text hämtas ur en PDF eller en webbsida: mjuka bindestreck,
 avstavning vid radslut, typografiska citattecken och blanktecken. Ett citat som utelämnar något med `…`
 hittas när delarna står i rätt ordning.
 
-Kommandot skriver ut en hash av varje textkopia. Lägg in den som `content_hash` i källregistret. Om
+Kommandot skriver ut en hash av varje textkopia. `--record-hashes` lägger in den som `content_hash` i
+källregistret. Om
 textkopian senare inte stämmer med hashen, till exempel för att källan har hämtats igen och ändrats,
 säger `kp verify-quotes` till. Då ska uppgifterna som bygger på källan kontrolleras igen.
 

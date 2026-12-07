@@ -20,8 +20,10 @@ granskning till leverans och publicering, och vad som är nästa steg. Fortsätt
   primärkälla för du in det som en konflikt med primärkällan som `preferred_source`.
 - En källa som inte går att nå (till exempel 404) används inte. För in den som en öppen fråga med länken
   och felet i `note`.
-- Spara texten du har läst i `snapshots/<käll-id>.txt` och kör `kp verify-quotes`. Rätta citat som inte
-  hittas, och lägg in `content_hash` i `sources.yaml`.
+- Hämta källans text med `kp snapshot <käll-id> --url <adress>` och citera bara ur textkopian i
+  `snapshots/`, aldrig ur en sammanfattning. Kör `kp verify-quotes`, rätta citat som inte hittas och för
+  in hasharna med `kp verify-quotes --record-hashes`.
+- Alla ID:n i paketet (uppgifter, källor, öppna frågor, konflikter) delar namnrymd.
 
 ## Tid
 

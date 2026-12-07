@@ -15,7 +15,7 @@ allt offline. Vill du också ha MCP-servern och skillsen följer du installation
 (`install.sh`, eller `install.ps1` på Windows).
 
 ```sh
-uv tool install "git+https://github.com/baraninja/knowledge-kit@v0.1.2#subdirectory=engine"
+uv tool install "git+https://github.com/baraninja/knowledge-kit@v0.1.3#subdirectory=engine"
 kp --version
 ```
 
