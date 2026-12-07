@@ -156,11 +156,16 @@ coverage:
       answered_by: [helgdagar-vilka]
     - id: avtal
       text: Hur behandlas aftnar i kollektivavtal?
-      open: [oq-aftnar-avtal]       # öppna frågor som besvarar frågan eller står i vägen för ett svar
+      open: [oq-aftnar-avtal]       # öppna frågor som står i vägen för ett svar
+    - id: ta-reda-pa
+      text: Vad behöver arbetsgivaren ta reda på innan beslutet?
+      open: [oq-aftnar-avtal, oq-lokalt-avtal]
+      open_as_answer: true          # de öppna frågorna är svaret
 ```
 
 `kp validate` kontrollerar att ID:na finns. `kp status`, exporten och MCP-servern visar vilka frågor som
-är besvarade, delvis besvarade eller inte besvarade.
+är besvarade, delvis besvarade eller inte besvarade. En fråga med en öppen fråga som fortfarande är öppen
+är delvis besvarad, utom när `open_as_answer: true` säger att de öppna frågorna är svaret.
 
 ## Sökord
 
