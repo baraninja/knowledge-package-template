@@ -5,8 +5,14 @@ Formatet beskrivs i `FORMAT.md`.
 ## Var arbetet står
 
 Kör `kp progress` först i en ny session. Kommandot visar vilka steg som är klara, från underlag och
-granskning till leverans och publicering, och vad som är nästa steg. Fortsätt underlaget med
-`/create-knowledge-package`, och gör leveranser med `/distribute-knowledge-package`.
+granskning till leverans och publicering, och vad som är nästa steg.
+
+Ber användaren dig att fortsätta med paketet, följer du skillen som `kp progress` anger som nästa steg.
+Underlaget, frågorna, citaten, README och ämnesskillen görs med `/create-knowledge-package` (skillen i
+`~/.claude/skills/create-knowledge-package/SKILL.md`). Granskningen görs med
+`/create-knowledge-review-web`, MCP med `/create-knowledge-mcp` och leveranser med
+`/distribute-knowledge-package`. Föreslå en commit när ett steg är klart, så att nästa session ser vad
+som har gjorts.
 
 ## Källstöd
 

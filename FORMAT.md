@@ -188,6 +188,9 @@ search_aliases:
 
 Hämta källans text med `kp snapshot`, som sparar den i `snapshots/<käll-id>.txt`, eller i sökvägen i
 källans `snapshot`. Kommandot gör om HTML och PDF till ren text. En PDF får sidmarkeringar, `[sida N]`.
+En lokal fil läses med `--file`. Kommandot noterar varifrån varje textkopia kommer i
+`snapshots/.kp-snapshots.json`. `kp verify-quotes` och `kp progress` säger till om en textkopia inte är
+hämtad så, eftersom den då kan vara ett utdrag eller en sammanfattning och inte källans egen text.
 Kör sedan:
 
 ```sh
