@@ -255,7 +255,9 @@ kp build                                    # nästa utgåva, med den nya gransk
 
 **Ny mallversion.** `kp upgrade-template` jämför paketet med den mallversion det skapades från och med
 den nya. Filer som paketet inte har ändrat, som `CLAUDE.md` och `FORMAT.md`, byts mot den nya texten. Nya
-filer läggs till och `.gitignore` får de nya raderna. Filer som både paketet och mallen har ändrat visas
+filer läggs till. I `.gitignore` läggs mallens nya rader till, och rader som mallen har tagit bort tas bort
+om de står kvar oförändrade i paketet. De nya raderna hamnar där den borttagna raden stod, så att paketets
+egna undantag under den fortsätter att gälla (kräver kp 0.1.7). Filer som både paketet och mallen har ändrat visas
 som en diff att föra in för hand, liksom ändringar i mallens README för paket. Paketets uppgifter, källor,
 anteckningar och granskningar rörs aldrig. Manifestet får den nya `template_version`, `template_source`
 och, om paketet inte har ändrat det, `engine`.
