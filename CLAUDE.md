@@ -22,6 +22,8 @@ som har gjorts.
 - En uppgift som sammanställer flera källhänvisningar med fullt stöd får `check.basis: synthesis`, status
   `supported` och en förklaring i `check.note`. Använd inte `partially_supported` för den.
 - Säger källor olika ska konflikten dokumenteras i `notes/conflicts.yaml`. Välj inte en källa i tysthet.
+- Publiceras något återkommande som ändrar uppgifter, lägg en bevakningspunkt i `notes/watch.yaml`. Underhållet
+  (`/maintain-knowledge-package`) ändrar bara datum utan en människa. Ändringar i sak blir förslag.
 - Registrera kommentarer och vägledning som egna källor. Säger en kommentar något annat än en nyare
   primärkälla för du in det som en konflikt med primärkällan som `preferred_source`.
 - En källa som inte går att nå (till exempel 404) används inte. För in den som en öppen fråga med länken
