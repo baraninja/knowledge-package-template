@@ -2,5 +2,6 @@ dist/
 .DS_Store
 granskning-*.json
 # Textkopior av källorna (kp verify-quotes). Rapporter och liknande har utgivarens upphovsrätt och checkas
-# inte in. Lagtext och myndighetsbeslut är fria: lägg till undantag som !snapshots/sfs-*.txt för dem.
-/snapshots/
+# inte in. Lagtext och myndighetsbeslut är fria: lägg till undantag som !/snapshots/sfs-*.txt för dem.
+# Skriv /snapshots/* och inte /snapshots/: när hela mappen är utesluten går det inte att undanta filer i den.
+/snapshots/*

@@ -231,8 +231,9 @@ säger `kp verify-quotes` till. Då ska uppgifterna som bygger på källan kontr
 
 `snapshots/` checkas inte in som standard, eftersom rapporter och liknande har utgivarens upphovsrätt.
 Lagtext, förordningar och myndighetsbeslut är fria enligt 9 § upphovsrättslagen (1960:729), och de
-kopiorna kan checkas in. Ta då bort raden i `.gitignore` eller lägg till ett undantag, till exempel
-`!snapshots/sfs-*.txt`.
+kopiorna kan checkas in. Ta då bort raden `/snapshots/*` i `.gitignore` eller lägg till ett undantag
+under den, till exempel `!/snapshots/sfs-*.txt`. Undantaget fungerar bara om raden utesluter filerna i mappen
+(`/snapshots/*`) och inte hela mappen (`/snapshots/`).
 
 ## Validera, bygga och granska
 
