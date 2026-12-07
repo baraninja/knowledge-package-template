@@ -33,7 +33,7 @@ jobs:
           fel=0
           for m in knowledge-package.yaml examples/*/knowledge-package.yaml; do
             [ -f "$m" ] || continue
-            got=$(sed -nE 's/^template_version: *"?([^"#[:space:]]+)"?.*//p' "$m")
+            got=$(sed -nE 's/^template_version: *"?([^"#[:space:]]+)"?.*/\1/p' "$m")
             if [ "$got" != "$want" ]; then
               echo "::error file=$m::template_version är '$got', men TEMPLATE_VERSION är $want"; fel=1
             fi
