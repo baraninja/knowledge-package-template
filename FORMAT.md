@@ -233,11 +233,19 @@ kp status                      # frågorna, granskningsläget, öppna frågor oc
 kp show <uppgifts-id>          # en uppgift med källor och granskningshistorik
 kp search "<fråga>"            # samma sökning som MCP-servern
 kp progress                    # vilka steg som är klara och vad som är nästa steg
+kp upgrade-template [--apply]  # paketet till mallens senaste version (torrkör utan --apply)
 
 kp review import granskning.json            # torrkörning: visar vad som kan föras in
 kp review import granskning.json --apply    # skriver nya granskningsposter till reviews/
 kp build                                    # nästa utgåva, med den nya granskningsstatusen
 ```
+
+**Ny mallversion.** `kp upgrade-template` jämför paketet med den mallversion det skapades från och med
+den nya. Filer som paketet inte har ändrat, som `CLAUDE.md` och `FORMAT.md`, byts mot den nya texten. Nya
+filer läggs till och `.gitignore` får de nya raderna. Filer som både paketet och mallen har ändrat visas
+som en diff att föra in för hand, liksom ändringar i mallens README för paket. Paketets uppgifter, källor,
+anteckningar och granskningar rörs aldrig. Manifestet får den nya `template_version`, `template_source`
+och, om paketet inte har ändrat det, `engine`.
 
 **Utgåve-ID.** Utgåve-ID:t är en hash av paketets innehåll, inklusive granskningarna. Samma innehåll ger
 alltid samma ID. Därför visar MCP-servern och granskningswebben samma ID när de läser samma export.
