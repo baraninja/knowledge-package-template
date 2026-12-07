@@ -18,6 +18,8 @@ Den här filen beskriver formatet (schemaversion 1.0). Den följer med varje pak
 | `snapshots/<käll-id>.txt` | Textkopior av det som lästes i källorna, för `kp verify-quotes`. Checkas inte in som standard. |
 | `reviews/` | Mänskliga granskningar. `kp review import` skriver dem. Ändra dem aldrig för hand. |
 | `dist/knowledge-export.json` | Exporten som `kp build` skriver. Den checkas inte in. |
+| `dist/leveranser/<utgåva>/<form>/` | Leveranser som `kp package` bygger och kontrollerar. De checkas inte in. |
+| `distribution/publiceringar.yaml` | Var och när en leverans har publicerats (`kp record-publication`). Checkas in. |
 
 ## En uppgift
 
@@ -49,6 +51,70 @@ stil. Granskningswebben visar dem som listor och betoningar.
 
 `provision` används för en bestämmelse i en författning eller ett avtal, till exempel "3 §" eller
 "Bilaga 1 § 11".
+
+## ID:n
+
+Uppgifter, källor, öppna frågor, konflikter och frågor i `coverage.questions` har ID med gemener, siffror
+och bindestreck. **Alla ID:n delar namnrymd**, så samma ID får bara finnas en gång i paketet. Ge gärna
+källor ett prefix efter utgivaren (`csn-villkor`, `skr-kom-kr`) och öppna frågor prefixet `oq-`.
+
+## Manifestet i övrigt
+
+```yaml
+owner: Exempelkommunen                  # organisationen bakom paketet
+coverage:
+  in_scope: ["Förebyggande insatser för anställda som har arbete"]
+  out_of_scope:
+    - topic: Uppsägning och arbetsbrist
+      refer_to: {name: Omställningsfonden, url: "https://www.omstallningsfonden.se/"}
+  refer_to:
+    - {name: SKR, url: "https://skr.se/", note: Frågor om avtalets tolkning}
+topics:
+  - {id: avtal, label: Avtalet}
+fact_types:
+  figure:
+    label: Uppgift med värde
+    value_schema: {type: object, required: [amount, unit], properties: {amount: {type: number}, unit: {type: string}}}
+    value_required: true
+```
+
+## Källregistret och anteckningarna
+
+```yaml
+# sources.yaml
+- id: csn-villkor
+  publisher: CSN
+  title: Villkor för att få omställningsstudiestöd
+  url: https://www.csn.se/…
+  kind: web_page            # web_page, legislation, statistics, dataset, api, document, other
+  edition: "2026"           # valfritt: år, version, SFS-ändring
+  accessed_on: 2026-12-07
+  review_by: 2027-12-07     # valfritt
+  content_hash: sha256:…    # valfritt; kp verify-quotes --record-hashes för in den
+  snapshot: snapshots/csn-villkor.txt   # valfritt; standard är snapshots/<id>.txt
+  notes: "…"                # valfritt
+
+# notes/open-questions.yaml
+- id: oq-avtalstext
+  question: Vad säger avtalstexten om förebyggande insatser?
+  status: open              # open, answered, wont_answer
+  raised_on: 2026-12-07
+  facts: [forebyggande-insatser]    # valfritt
+  sources: [skr-kom-kr]             # valfritt
+  note: "…"                 # valfritt; answer: "…" när den är besvarad
+
+# notes/conflicts.yaml
+- id: konflikt-belopp
+  subject: Högsta beloppet
+  facts: [belopp-2027]
+  observations:             # minst två
+    - {source: csn-belopp, locator: {kind: section, value: "Bidrag"}, value: "…"}
+    - {source: osf-studiestod, value: "…"}
+  resolution:
+    status: open            # open, resolved, both_valid_in_context
+    preferred_source: csn-belopp      # valfritt
+    explanation: "…"
+```
 
 ## Tre begrepp som hålls isär
 
@@ -90,11 +156,16 @@ coverage:
       answered_by: [helgdagar-vilka]
     - id: avtal
       text: Hur behandlas aftnar i kollektivavtal?
-      open: [oq-aftnar-avtal]       # öppna frågor som besvarar frågan eller står i vägen för ett svar
+      open: [oq-aftnar-avtal]       # öppna frågor som står i vägen för ett svar
+    - id: ta-reda-pa
+      text: Vad behöver arbetsgivaren ta reda på innan beslutet?
+      open: [oq-aftnar-avtal, oq-lokalt-avtal]
+      open_as_answer: true          # de öppna frågorna är svaret
 ```
 
 `kp validate` kontrollerar att ID:na finns. `kp status`, exporten och MCP-servern visar vilka frågor som
-är besvarade, delvis besvarade eller inte besvarade.
+är besvarade, delvis besvarade eller inte besvarade. En fråga med en öppen fråga som fortfarande är öppen
+är delvis besvarad, utom när `open_as_answer: true` säger att de öppna frågorna är svaret.
 
 ## Sökord
 
@@ -120,18 +191,30 @@ search_aliases:
 
 ### Textkopior och kontroll av citat
 
-Spara texten som lästes i `snapshots/<käll-id>.txt`, eller ange en annan sökväg i källans `snapshot`. Kör
-sedan:
+Hämta källans text med `kp snapshot`, som sparar den i `snapshots/<käll-id>.txt`, eller i sökvägen i
+källans `snapshot`. Kommandot gör om HTML och PDF till ren text. En PDF får sidmarkeringar, `[sida N]`.
+En lokal fil läses med `--file`. Kommandot noterar varifrån varje textkopia kommer i
+`snapshots/.kp-snapshots.json`. `kp verify-quotes` och `kp progress` säger till om en textkopia inte är
+hämtad så, eftersom den då kan vara ett utdrag eller en sammanfattning och inte källans egen text.
+Kör sedan:
 
 ```sh
-kp verify-quotes               # letar upp varje citat i textkopian av dess källa
+kp snapshot <käll-id> [--url <adress>]   # hämtar källans text (standard: källans url)
+kp verify-quotes                         # letar upp varje citat i textkopian av dess källa
+kp verify-quotes --record-hashes         # för in content_hash där den saknas
 ```
+
+Citatet återger källans text som den står, med fotnotssiffror: "personalkostnader2". Vill du utelämna en
+fotnotssiffra eller en del av meningen markerar du det med `[…]`. Textkopian från `kp snapshot` är hela
+källan, även när den är stor som en hel lag. Korta inte ned den för hand: då stämmer den inte längre med
+det som hämtades, och `kp verify-quotes` säger till.
 
 Kontrollen tål skillnader som uppstår när text hämtas ur en PDF eller en webbsida: mjuka bindestreck,
 avstavning vid radslut, typografiska citattecken och blanktecken. Ett citat som utelämnar något med `…`
 hittas när delarna står i rätt ordning.
 
-Kommandot skriver ut en hash av varje textkopia. Lägg in den som `content_hash` i källregistret. Om
+Kommandot skriver ut en hash av varje textkopia. `--record-hashes` lägger in den som `content_hash` i
+källregistret. Om
 textkopian senare inte stämmer med hashen, till exempel för att källan har hämtats igen och ändrats,
 säger `kp verify-quotes` till. Då ska uppgifterna som bygger på källan kontrolleras igen.
 
@@ -149,6 +232,7 @@ kp build                       # validerar och skriver dist/knowledge-export.jso
 kp status                      # frågorna, granskningsläget, öppna frågor och källkonflikter
 kp show <uppgifts-id>          # en uppgift med källor och granskningshistorik
 kp search "<fråga>"            # samma sökning som MCP-servern
+kp progress                    # vilka steg som är klara och vad som är nästa steg
 
 kp review import granskning.json            # torrkörning: visar vad som kan föras in
 kp review import granskning.json --apply    # skriver nya granskningsposter till reviews/
@@ -170,6 +254,26 @@ uppgiften, kontrolldatum, `check.basis`, granskningsdatum, ämnen, sökord eller
 **Import.** En import ändrar aldrig faktafilerna. Den lägger bara till nya poster i `reviews/`. Om samma
 export importeras igen händer ingenting. En granskning av en äldre version av uppgiften förs inte in, och
 uppgiften visas som "behöver granskas igen". Tidigare granskningar finns kvar i historiken.
+
+## Leveranser
+
+`kp package <form>` bygger en leverans av den aktuella utgåvan och kontrollerar den. Formerna är
+`copilot`, `claude-plugin` och `remote-mcp`. Alla tre kopierar samma export, och utgåve-ID:t står i
+ämnesskillen, i `release.json` och i `leverans.json`. Det frivilliga blocket `distribution` i manifestet
+styr hur leveranserna presenterar paketet:
+
+```yaml
+owner: Exempelkommunen                  # visas som utgivare
+distribution:
+  when_to_use: "röda dagar, helgdagar, klämdagar"   # när klienten ska välja ämnesskillen
+  description: "…"                      # ersätter den genererade beskrivningen (högst 1 024 tecken)
+  license: CC-BY-4.0                    # licensen för paketets innehåll, i pluginet
+  homepage: https://example.org/paketet
+```
+
+Blocket kräver motor 0.1.3 eller senare. Ändringar i manifestet ger ett nytt utgåve-ID, men påverkar inte
+uppgifternas fingeravtryck, så granskningarna gäller fortfarande. Hur leveranserna används står i
+`engine/docs/distribution.md` i knowledge-kit.
 
 ## Radslut
 
