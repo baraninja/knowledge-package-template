@@ -286,7 +286,7 @@ en svensk text som håller sig under 1 024 tecken kan ändå vara för lång. H�
 en eller två meningar i `description` och en lista med paketets viktigaste begrepp i `when_to_use`.
 
 Saknas fälten skriver `kp` en kort text utifrån titeln, ämnena och `search_aliases`. Blir texten ändå för
-lång kortas den, och då godkänns inte Copilot-leveransen (från knowledge-kit#4). Skriv i så fall egna
+lång kortas den, och då godkänns inte Copilot-leveransen (från motor 0.1.5). Skriv i så fall egna
 fält.
 
 Blocket kräver motor 0.1.3 eller senare. Ändringar i manifestet ger ett nytt utgåve-ID, men påverkar inte
