@@ -2,6 +2,12 @@
 
 Formatet beskrivs i `FORMAT.md`.
 
+## Var arbetet står
+
+Kör `kp progress` först i en ny session. Kommandot visar vilka steg som är klara, från underlag och
+granskning till leverans och publicering, och vad som är nästa steg. Fortsätt underlaget med
+`/create-knowledge-package`, och gör leveranser med `/distribute-knowledge-package`.
+
 ## Källstöd
 
 - Varje påstående i `facts/` måste ha stöd i en källa i `sources.yaml` med en exakt plats (`locator`).
@@ -34,3 +40,5 @@ Formatet beskrivs i `FORMAT.md`.
 
 - Koppla frågorna i `coverage.questions` till uppgifter (`answered_by`) och öppna frågor (`open`).
 - Kör `kp validate` efter varje ändring, och `kp verify-quotes` och `kp build` innan du lämnar över.
+- Ändra aldrig i en byggd leverans under `dist/leveranser/`, utan bygg om den med `kp package`. Publicera
+  ingenting utan att användaren ber om det, och för in publiceringen med `kp record-publication`.

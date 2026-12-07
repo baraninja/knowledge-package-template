@@ -18,6 +18,8 @@ Den här filen beskriver formatet (schemaversion 1.0). Den följer med varje pak
 | `snapshots/<käll-id>.txt` | Textkopior av det som lästes i källorna, för `kp verify-quotes`. Checkas inte in som standard. |
 | `reviews/` | Mänskliga granskningar. `kp review import` skriver dem. Ändra dem aldrig för hand. |
 | `dist/knowledge-export.json` | Exporten som `kp build` skriver. Den checkas inte in. |
+| `dist/leveranser/<utgåva>/<form>/` | Leveranser som `kp package` bygger och kontrollerar. De checkas inte in. |
+| `distribution/publiceringar.yaml` | Var och när en leverans har publicerats (`kp record-publication`). Checkas in. |
 
 ## En uppgift
 
@@ -149,6 +151,7 @@ kp build                       # validerar och skriver dist/knowledge-export.jso
 kp status                      # frågorna, granskningsläget, öppna frågor och källkonflikter
 kp show <uppgifts-id>          # en uppgift med källor och granskningshistorik
 kp search "<fråga>"            # samma sökning som MCP-servern
+kp progress                    # vilka steg som är klara och vad som är nästa steg
 
 kp review import granskning.json            # torrkörning: visar vad som kan föras in
 kp review import granskning.json --apply    # skriver nya granskningsposter till reviews/
@@ -170,6 +173,26 @@ uppgiften, kontrolldatum, `check.basis`, granskningsdatum, ämnen, sökord eller
 **Import.** En import ändrar aldrig faktafilerna. Den lägger bara till nya poster i `reviews/`. Om samma
 export importeras igen händer ingenting. En granskning av en äldre version av uppgiften förs inte in, och
 uppgiften visas som "behöver granskas igen". Tidigare granskningar finns kvar i historiken.
+
+## Leveranser
+
+`kp package <form>` bygger en leverans av den aktuella utgåvan och kontrollerar den. Formerna är
+`copilot`, `claude-plugin` och `remote-mcp`. Alla tre kopierar samma export, och utgåve-ID:t står i
+ämnesskillen, i `release.json` och i `leverans.json`. Det frivilliga blocket `distribution` i manifestet
+styr hur leveranserna presenterar paketet:
+
+```yaml
+owner: Exempelkommunen                  # visas som utgivare
+distribution:
+  when_to_use: "röda dagar, helgdagar, klämdagar"   # när klienten ska välja ämnesskillen
+  description: "…"                      # ersätter den genererade beskrivningen (högst 1 024 tecken)
+  license: CC-BY-4.0                    # licensen för paketets innehåll, i pluginet
+  homepage: https://example.org/paketet
+```
+
+Blocket kräver motor 0.1.3 eller senare. Ändringar i manifestet ger ett nytt utgåve-ID, men påverkar inte
+uppgifternas fingeravtryck, så granskningarna gäller fortfarande. Hur leveranserna används står i
+`engine/docs/distribution.md` i knowledge-kit.
 
 ## Radslut
 

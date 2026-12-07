@@ -5,10 +5,11 @@ title: Nytt kunskapspaket
 purpose: Beskriv vad paketet ska hjälpa till med.
 audience:
   - Beskriv vem paketet är till för.
+owner: Organisationen som står bakom paketet
 language: sv
 timezone: Europe/Stockholm
 schema_version: "1.0"
-template_version: "0.2.0"
+template_version: "0.3.0"
 engine: ">=0.1.2,<0.2"
 coverage:
   questions:
