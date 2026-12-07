@@ -15,6 +15,8 @@ Den här filen beskriver formatet (schemaversion 1.0). Den följer med varje pak
 | `facts/<id>.md` | En uppgift per fil. Frontmatter innehåller de strukturerade fälten. Markdown-delen är själva påståendet. |
 | `notes/open-questions.yaml` | Öppna frågor, alltså det paketet inte kan besvara ännu |
 | `notes/conflicts.yaml` | Källkonflikter: vad varje källa säger och hur konflikten har lösts |
+| `notes/watch.yaml` | Bevakningspunkter: det som publiceras återkommande och ändrar uppgifter (valfri) |
+| `maintenance/` | Underhållets kontrollresultat, rapporter och logg (`/maintain-knowledge-package`). Checkas in. |
 | `snapshots/<käll-id>.txt` | Textkopior av det som lästes i källorna, för `kp verify-quotes`. Checkas inte in som standard. |
 | `reviews/` | Mänskliga granskningar. `kp review import` skriver dem. Ändra dem aldrig för hand. |
 | `dist/knowledge-export.json` | Exporten som `kp build` skriver. Den checkas inte in. |
@@ -114,6 +116,15 @@ fact_types:
     status: open            # open, resolved, both_valid_in_context
     preferred_source: csn-belopp      # valfritt
     explanation: "…"
+
+# notes/watch.yaml (valfri)
+- id: bev-belopp-2028
+  what: Nya belopp för 2028
+  source: csn-belopp        # källan där det publiceras
+  facts: [belopp-2027]      # valfritt: uppgifterna som ändras
+  cadence: varje höst       # valfritt
+  expected: {from: 2027-10-01, to: 2027-12-15}   # valfritt: när det väntas
+  last_checked: 2027-10-15  # kp recheck import för in det
 ```
 
 ## Tre begrepp som hålls isär
@@ -234,6 +245,7 @@ kp show <uppgifts-id>          # en uppgift med källor och granskningshistorik
 kp search "<fråga>"            # samma sökning som MCP-servern
 kp progress                    # vilka steg som är klara och vad som är nästa steg
 kp upgrade-template [--apply]  # paketet till mallens senaste version (torrkör utan --apply)
+kp recheck queue               # vilka källor som ska kontrolleras igen nu
 
 kp review import granskning.json            # torrkörning: visar vad som kan föras in
 kp review import granskning.json --apply    # skriver nya granskningsposter till reviews/
@@ -246,6 +258,22 @@ filer läggs till och `.gitignore` får de nya raderna. Filer som både paketet 
 som en diff att föra in för hand, liksom ändringar i mallens README för paket. Paketets uppgifter, källor,
 anteckningar och granskningar rörs aldrig. Manifestet får den nya `template_version`, `template_source`
 och, om paketet inte har ändrat det, `engine`.
+
+**Underhåll.** `/maintain-knowledge-package` kontrollerar uppgifterna mot källorna igen, manuellt eller
+schemalagt. Den väljer källor vars granskningsdatum har passerat eller närmar sig, och bevakningspunkter vars
+väntade fönster är öppet. En agent per källa jämför uppgifterna med källans text, och `kp recheck import`
+för in resultatet efter en torrkörning. En uppgift får nytt kontrolldatum bara när källstödet är verifierat:
+alla källor den citerar är bekräftade, textkopian är hämtad med `kp snapshot` samma dag och citaten finns i
+den. Ändringar i sak blir förslag för sakkunnig granskning. Inställningarna står i manifestet:
+
+```yaml
+maintenance:                # valfritt
+  horizon_days: 30          # hur många dagar framåt granskningsdatumen räknas
+  max_sources: 8            # högst så många källor per körning
+  pull_request: draft       # none (standard) eller draft: förslagen blir en utkast-PR
+  base_branch: main
+  branch_prefix: underhall/
+```
 
 **Utgåve-ID.** Utgåve-ID:t är en hash av paketets innehåll, inklusive granskningarna. Samma innehåll ger
 alltid samma ID. Därför visar MCP-servern och granskningswebben samma ID när de läser samma export.

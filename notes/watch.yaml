@@ -1,0 +1,10 @@
+# Watch points: things that are published again and again and change facts, such as next year's amounts.
+# /maintain-knowledge-package checks the source when the expected window opens. Optional; see FORMAT.md.
+#
+# - id: bev-belopp-2028
+#   what: Nya belopp för 2028
+#   source: csn-belopp            # a source id in sources.yaml
+#   facts: [belopp-2027]          # the facts it changes
+#   cadence: varje höst
+#   expected: {from: 2027-10-01, to: 2027-12-15}
+[]

@@ -10,7 +10,7 @@ language: sv
 timezone: Europe/Stockholm
 schema_version: "1.0"
 template_version: "0.3.0"
-engine: ">=0.1.3,<0.2"
+engine: ">=0.1.6,<0.2"
 coverage:
   questions:
     # Koppla varje fråga till de uppgifter (answered_by) som besvarar den och de öppna frågor (open) som står
