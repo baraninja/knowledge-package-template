@@ -199,6 +199,11 @@ kp verify-quotes                         # letar upp varje citat i textkopian av
 kp verify-quotes --record-hashes         # för in content_hash där den saknas
 ```
 
+Citatet återger källans text som den står, med fotnotssiffror: "personalkostnader2". Vill du utelämna en
+fotnotssiffra eller en del av meningen markerar du det med `[…]`. Textkopian från `kp snapshot` är hela
+källan, även när den är stor som en hel lag. Korta inte ned den för hand: då stämmer den inte längre med
+det som hämtades, och `kp verify-quotes` säger till.
+
 Kontrollen tål skillnader som uppstår när text hämtas ur en PDF eller en webbsida: mjuka bindestreck,
 avstavning vid radslut, typografiska citattecken och blanktecken. Ett citat som utelämnar något med `…`
 hittas när delarna står i rätt ordning.
