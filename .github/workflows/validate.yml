@@ -26,6 +26,19 @@ jobs:
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
+      - name: Mallversionen (bara i själva mallen)
+        if: ${{ hashFiles('TEMPLATE_VERSION') != '' }}
+        run: |
+          want=$(tr -d '[:space:]' < TEMPLATE_VERSION)
+          fel=0
+          for m in knowledge-package.yaml examples/*/knowledge-package.yaml; do
+            [ -f "$m" ] || continue
+            got=$(sed -nE 's/^template_version: *"?([^"#[:space:]]+)"?.*/\1/p' "$m")
+            if [ "$got" != "$want" ]; then
+              echo "::error file=$m::template_version är '$got', men TEMPLATE_VERSION är $want"; fel=1
+            fi
+          done
+          exit $fel
       - run: uvx --from "$KP_ENGINE_SOURCE" kp validate
       - name: Citaten mot textkopiorna (källor utan incheckad textkopia hoppas över)
         run: uvx --from "$KP_ENGINE_SOURCE" kp verify-quotes --allow-missing

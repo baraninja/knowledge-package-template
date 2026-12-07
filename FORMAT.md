@@ -231,8 +231,9 @@ säger `kp verify-quotes` till. Då ska uppgifterna som bygger på källan kontr
 
 `snapshots/` checkas inte in som standard, eftersom rapporter och liknande har utgivarens upphovsrätt.
 Lagtext, förordningar och myndighetsbeslut är fria enligt 9 § upphovsrättslagen (1960:729), och de
-kopiorna kan checkas in. Ta då bort raden i `.gitignore` eller lägg till ett undantag, till exempel
-`!snapshots/sfs-*.txt`.
+kopiorna kan checkas in. Ta då bort raden `/snapshots/*` i `.gitignore` eller lägg till ett undantag
+under den, till exempel `!/snapshots/sfs-*.txt`. Undantaget fungerar bara om raden utesluter filerna i mappen
+(`/snapshots/*`) och inte hela mappen (`/snapshots/`).
 
 ## Validera, bygga och granska
 
@@ -254,7 +255,9 @@ kp build                                    # nästa utgåva, med den nya gransk
 
 **Ny mallversion.** `kp upgrade-template` jämför paketet med den mallversion det skapades från och med
 den nya. Filer som paketet inte har ändrat, som `CLAUDE.md` och `FORMAT.md`, byts mot den nya texten. Nya
-filer läggs till och `.gitignore` får de nya raderna. Filer som både paketet och mallen har ändrat visas
+filer läggs till. I `.gitignore` läggs mallens nya rader till, och rader som mallen har tagit bort tas bort
+om de står kvar oförändrade i paketet. De nya raderna hamnar där den borttagna raden stod, så att paketets
+egna undantag under den fortsätter att gälla (kräver kp 0.1.7). Filer som både paketet och mallen har ändrat visas
 som en diff att föra in för hand, liksom ändringar i mallens README för paket. Paketets uppgifter, källor,
 anteckningar och granskningar rörs aldrig. Manifestet får den nya `template_version`, `template_source`
 och, om paketet inte har ändrat det, `engine`.
