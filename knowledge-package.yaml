@@ -9,8 +9,8 @@ owner: Organisationen som står bakom paketet
 language: sv
 timezone: Europe/Stockholm
 schema_version: "1.0"
-template_version: "0.4.2"
-engine: ">=0.1.6,<0.2"
+template_version: "0.5.0"
+engine: ">=0.1.10,<0.2"
 coverage:
   questions:
     # Koppla varje fråga till de uppgifter (answered_by) som besvarar den och de öppna frågor (open) som står
@@ -32,5 +32,6 @@ fact_types:
   figure:
     label: Uppgift med värde
     description: Ett tal, ett belopp eller ett datum med enhet.
+  # Fler färdiga typer, för forskningsresultat, mått, rättsregler och samlade bilder: kp fact-types
 review_policy:
   default_review_interval_days: 365
