@@ -31,6 +31,9 @@ som har gjorts.
 - Hämta källans text med `kp snapshot <käll-id> --url <adress>` och citera bara ur textkopian i
   `snapshots/`, aldrig ur en sammanfattning. Kör `kp verify-quotes`, rätta citat som inte hittas och för
   in hasharna med `kp verify-quotes --record-hashes`.
+- Säger `kp verify-quotes` att ett citat står på en annan sida eller i en annan paragraf, rättar du platsen.
+- Rubriken får inte säga mer än texten. Påhittade räkneexempel skrivs i `example`, aldrig i påståendet.
+- Har du ändrat en uppgift kör du `kp basis`. Läs om de uppgifter som bygger på den innan du kör `kp basis --record`.
 - Alla ID:n i paketet (uppgifter, källor, öppna frågor, konflikter) delar namnrymd.
 
 ## Tid
@@ -43,6 +46,10 @@ som har gjorts.
 
 - Sätt `check.checked_by: agent` när du har kontrollerat uppgiften. Skriv aldrig i `reviews/` och påstå
   aldrig att en människa har granskat något. Mänsklig granskning förs bara in med `kp review import`.
+- En AI-agent som inte skrev uppgifterna kan granska dem med `kp agent-review`. Det är aldrig en mänsklig
+  granskning, och posterna ligger i `agent-reviews/`. Låt rättade uppgifter granskas igen.
+- Läs aldrig låsta jämförelsefrågor (filer under `tests/` som en `SHA256` i samma mapp låser) när du arbetar med
+  innehållet, och ändra dem inte.
 - Behåll käll-ID när en källa flyttas och ändra i stället `url`. Uppgifter som hänvisar till källan
   behöver då granskas igen, och det märks automatiskt.
 

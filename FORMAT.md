@@ -18,6 +18,9 @@ Den här filen beskriver formatet (schemaversion 1.0). Den följer med varje pak
 | `notes/watch.yaml` | Bevakningspunkter: det som publiceras återkommande och ändrar uppgifter (valfri) |
 | `maintenance/` | Underhållets kontrollresultat, rapporter och logg (`/maintain-knowledge-package`). Checkas in. |
 | `snapshots/<käll-id>.txt` | Textkopior av det som lästes i källorna, för `kp verify-quotes`. Checkas inte in som standard. |
+| `notes/searches.yaml` | Hur källorna letades fram: databas, sökord, datum, träffar och urval (valfri) |
+| `agent-reviews/` | Oberoende granskning av AI-agenter, skild från den mänskliga (valfri). `kp agent-review import` skriver den. |
+| `tests/fragor.yaml` | Testfrågor för `kp test` (valfri) |
 | `reviews/` | Mänskliga granskningar. `kp review import` skriver dem. Ändra dem aldrig för hand. |
 | `dist/knowledge-export.json` | Exporten som `kp build` skriver. Den checkas inte in. |
 | `dist/leveranser/<utgåva>/<form>/` | Leveranser som `kp package` bygger och kontrollerar. De checkas inte in. |
@@ -54,6 +57,22 @@ stil. Granskningswebben visar dem som listor och betoningar.
 `provision` används för en bestämmelse i en författning eller ett avtal, till exempel "3 §" eller
 "Bilaga 1 § 11".
 
+### Fält för den som behöver dem (motor 0.1.10)
+
+```yaml
+example: "Anta 10 anställda och 50 sjukdagar …"   # påhittade tal; visas för sig och räknas aldrig som en uppgift
+citations:
+  - source: oversikt-2025
+    locator: {kind: page, value: "12"}
+    assessment: {outcome: sjukdagar, certainty: high}   # bedömningen i just den här källan; typens assessment_schema
+check:
+  based_on: {uppgift-a: "…"}   # skrivs av kp basis --record
+```
+
+Ange en sida som `{kind: page, value: "12"}` eller `"12–13"`, räknat efter `[sida N]` i textkopian. Då kan
+`kp verify-quotes` kontrollera att citatet står där. En bestämmelse kontrolleras på samma sätt när platsen skrivs som
+`"2 kap. 3 §"`.
+
 ## ID:n
 
 Uppgifter, källor, öppna frågor, konflikter och frågor i `coverage.questions` har ID med gemener, siffror
@@ -80,6 +99,21 @@ fact_types:
     value_required: true
 ```
 
+### Uppgiftstyper
+
+En typ kan ha flera frivilliga inställningar:
+
+| Fält | Betydelse |
+|---|---|
+| `value_schema`, `value_required` | Vad `value` får innehålla (JSON Schema). Med `if`/`then` kan ett fält begränsa ett annat, till exempel att en effekt kräver en kontrollerad studie. |
+| `search_fields` | Fält i `value` som följer med varje sökträff. Standard är alla uppräkningar och ja/nej-fält på första nivån. `[]` stänger av det. |
+| `search_weight` | Vikt i sökningen, 0,1–5. Standard är 1. |
+| `fact_refs` | Fält i `value` som är uppgifts-ID, till exempel `["known[].facts[]"]`. `kp validate` kontrollerar att de finns, och `kp basis` om de har ändrats. |
+| `assessment_schema` | Vad `citations[].assessment` får innehålla |
+
+`kp fact-types` visar färdiga typer: `finding` (forskningsresultat), `measure` (mått), `legal_rule` (rättsregel) och
+`synthesis` (samlad bild). `kp fact-types finding --add` kopierar typen till manifestet, där den får ändras.
+
 ## Källregistret och anteckningarna
 
 ```yaml
@@ -94,6 +128,10 @@ fact_types:
   review_by: 2027-12-07     # valfritt
   content_hash: sha256:…    # valfritt; kp verify-quotes --record-hashes för in den
   snapshot: snapshots/csn-villkor.txt   # valfritt; standard är snapshots/<id>.txt
+  snapshot_url: https://…   # valfritt: adressen kp snapshot hämtar, om den inte är den läsaren ska använda
+  interest: "…"             # valfritt: avsändarens eget intresse i frågan; visas i sökträffar
+  licence: CC-BY-4.0        # valfritt
+  study: forsok-2019        # valfritt: samma namn på källor som bygger på samma studie
   notes: "…"                # valfritt
 
 # notes/open-questions.yaml
@@ -125,14 +163,26 @@ fact_types:
   cadence: varje höst       # valfritt
   expected: {from: 2027-10-01, to: 2027-12-15}   # valfritt: när det väntas
   last_checked: 2027-10-15  # kp recheck import för in det
+
+# notes/searches.yaml (valfri)
+- id: sok-pubmed-1
+  where: PubMed
+  query: '"sick leave" AND "supervisor training"'
+  searched_on: 2026-12-01
+  hits: 214                 # valfritt
+  criteria: "Kontrollerade studier från 2010, på engelska"   # valfritt
+  included: [oversikt-2025] # valfritt: käll-ID
+  excluded: "Studier utan jämförelsegrupp"                   # valfritt
 ```
 
-## Tre begrepp som hålls isär
+## Fyra begrepp som hålls isär
 
 - **Källkontroll** (`check`): vad agenten eller en människa såg när uppgiften jämfördes med källan.
   `unsupported`, `partially_supported` och `conflict` måste förklaras i `check.note`.
 - **Mänsklig granskning** (`reviews/`): Stämmer, Fel eller Oklart om en viss version av uppgiften. Bara
   en granskning med **Stämmer** av den aktuella versionen ger status *Granskad och godkänd av människa*.
+- **Oberoende AI-granskning** (`agent-reviews/`): en AI-agent som inte skrev uppgiften har läst den mot källan. Den
+  ändrar aldrig uppgiftens status och ersätter aldrig den mänskliga granskningen. Ändras uppgiften behöver den läsas igen.
 - **Datum:** `review_by` anger när uppgiften ska kontrolleras mot källan igen. Ett passerat datum betyder
   "kontrollera igen", inte att uppgiften har slutat gälla.
 
@@ -141,7 +191,9 @@ fact_types:
 En uppgift som lägger ihop vad flera källhänvisningar säger, till exempel en jämförelse, får
 `check.basis: synthesis`. Varje del ska ha fullt stöd i sin källa. Då är status `supported`, inte
 `partially_supported`. En sådan uppgift kräver minst två källhänvisningar och en förklaring i
-`check.note` av hur de hänger ihop. MCP-servern och granskningswebben visar att uppgiften är en
+`check.note` av hur de hänger ihop. Bygger den på andra uppgifter i paketet använder du hellre typen `synthesis`
+(`kp fact-types`). Har flera källor samma `study` varnar `kp validate`, så att studien inte räknas två gånger. Varningen
+försvinner när `check.note` nämner studien och säger hur den har räknats. MCP-servern och granskningswebben visar att uppgiften är en
 sammanställning. `partially_supported` betyder fortfarande att källan inte bär uppgiften fullt ut.
 
 ## Tid: giltighet, iakttagelse och granskning
@@ -190,6 +242,31 @@ search_aliases:
   - [fridag, helgdag]
 ```
 
+Ett ord som bara finns i några få uppgifter väger tyngre än ett som finns i de flesta, och en synonym väger mindre än
+ordet självt. Skriv därför rubriker med de ord som skiljer uppgiften från de andra.
+
+## Testfrågor
+
+```yaml
+# tests/fragor.yaml
+- id: paskdagen
+  question: När är påskdagen?
+  searches: [påskdagen, "påsk datum"]      # valfritt: sökningar som en användare eller agent gör
+  facts: [datum-paskdagen]                 # uppgifter som ska hittas
+  notes: [oq-aftnar-avtal]                 # valfritt: källkonflikter och öppna frågor som ska synas
+  must: ["söndagen efter fullmånen"]       # valfritt: vad ett bra svar har med
+  must_not: ["anger ett fast datum"]       # valfritt: vad ett svar inte får säga
+  category: fakta                          # valfritt
+- id: utanfor
+  question: Vilka dagar är helgdagar i Norge?
+  outside: true                            # paketet ska inte kunna svara
+```
+
+`kp test run` provar sökningen. `must` och `must_not` används när svar bedöms, med `kp test questions`, `blind` och
+`tally`. Frågor som används för att förbättra paketet kan inte också mäta hur bra det är. Lägg därför
+jämförelsefrågor i en egen fil, till exempel `tests/jamforelse/fragor.yaml`, och lås den med `kp test lock`. Läs den
+inte när du förbättrar paketet.
+
 ## Källor
 
 - **Ett stabilt käll-ID.** Behåll ID:t när en källa flyttas och ändra i stället `url`. Uppgifter som
@@ -203,7 +280,8 @@ search_aliases:
 ### Textkopior och kontroll av citat
 
 Hämta källans text med `kp snapshot`, som sparar den i `snapshots/<käll-id>.txt`, eller i sökvägen i
-källans `snapshot`. Kommandot gör om HTML och PDF till ren text. En PDF får sidmarkeringar, `[sida N]`.
+källans `snapshot`. Kommandot gör om HTML, PDF och artikel-XML till ren text. En PDF får sidmarkeringar, `[sida N]`. Med `--doi` hämtas
+en öppen artikel från PubMed Central, med tabellerna. En spärr- eller inloggningssida sparas inte.
 En lokal fil läses med `--file`. Kommandot noterar varifrån varje textkopia kommer i
 `snapshots/.kp-snapshots.json`. `kp verify-quotes` och `kp progress` säger till om en textkopia inte är
 hämtad så, eftersom den då kan vara ett utdrag eller en sammanfattning och inte källans egen text.
@@ -246,6 +324,10 @@ kp show <uppgifts-id>          # en uppgift med källor och granskningshistorik
 kp search "<fråga>"            # samma sökning som MCP-servern
 kp progress                    # vilka steg som är klara och vad som är nästa steg
 kp upgrade-template [--apply]  # paketet till mallens senaste version (torrkör utan --apply)
+kp diff <tagg>                 # nya, ändrade och borttagna uppgifter sedan en tidigare version
+kp basis                       # uppgifter som bygger på andra uppgifter, och om underlaget har ändrats
+kp agent-review status         # den oberoende AI-granskningen
+kp test run                    # testfrågorna
 kp recheck queue               # vilka källor som ska kontrolleras igen nu
 
 kp review import granskning.json            # torrkörning: visar vad som kan föras in
