@@ -21,6 +21,7 @@ Den här filen beskriver formatet (schemaversion 1.0). Den följer med varje pak
 | `notes/searches.yaml` | Hur källorna letades fram: databas, sökord, datum, träffar och urval (valfri) |
 | `agent-reviews/` | Oberoende granskning av AI-agenter, skild från den mänskliga (valfri). `kp agent-review import` skriver den. |
 | `tests/fragor.yaml` | Testfrågor för `kp test` (valfri) |
+| `answer-guidance.md` | Paketets egna råd om hur frågor i ämnet ska besvaras. Läggs sist i ämnesskillen (valfri, motor 0.1.11) |
 | `reviews/` | Mänskliga granskningar. `kp review import` skriver dem. Ändra dem aldrig för hand. |
 | `dist/knowledge-export.json` | Exporten som `kp build` skriver. Den checkas inte in. |
 | `dist/leveranser/<utgåva>/<form>/` | Leveranser som `kp package` bygger och kontrollerar. De checkas inte in. |
@@ -391,6 +392,13 @@ distribution:
   license: CC-BY-4.0                    # licensen för paketets innehåll, i pluginet
   homepage: https://example.org/paketet
 ```
+
+**Paketets egna svarsråd.** Ämnesskillen skrivs av motorn (`kp topic-skill`) och har samma svarsregler i alla
+paket. Har ämnet egna behov, till exempel hur sammansatta frågor ska byggas upp, skriver du dem i
+`answer-guidance.md` i paketets rot. Motorn lägger dem sist i skillen under rubriken ”Paketets egna svarsråd”,
+både i `kp topic-skill` och i alla leveranser, så att råden inte försvinner när skillen skapas om. Skriv kort
+och utan egen huvudrubrik. Reglerna om källor och märkning av egna slutsatser står redan i skillen. Filen
+kräver motor 0.1.11. En äldre motor bortser från den. Råden räknas in i Copilots gräns för skillens längd.
 
 **Beskrivningen för Copilot.** Copilot har inget `when_to_use`. Copilot väljer skillen bara utifrån
 beskrivningen, och den består av `description` följd av "Använd vid frågor om:" och `when_to_use`. Den
